@@ -1,0 +1,2710 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+  <title>Pillar Update Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --orange: #EE4D2D;
+      --orange2: #FF8C42;
+      --bg: #f4f5f7;
+      --card: #fff;
+      --nav: #fff;
+      --border: rgba(0, 0, 0, 0.08);
+      --t1: #1a1d27;
+      --t2: #4a5568;
+      --tm: #9aa5b4;
+      --green: #0A9E76;
+      --green-d: rgba(10, 158, 118, .10);
+      --red: #E02D4A;
+      --red-d: rgba(224, 45, 74, .10);
+      --blue: #2B7FD4;
+      --blue-d: rgba(43, 127, 212, .10);
+      --purple: #7C3AED;
+      --purple-d: rgba(124, 58, 237, .10);
+      --yellow: #D97706;
+      --yellow-d: rgba(217, 119, 6, .10);
+      --r: 12px;
+      --rs: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--t1);
+      min-height: 100vh;
+    }
+
+    /* ── TOP BAR ── */
+    .top-bar {
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      padding: 10px 24px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      position: sticky;
+      top: 0;
+      z-index: 200;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, .06);
+    }
+
+    .logo {
+      background: linear-gradient(135deg, var(--orange), var(--orange2));
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 6px;
+      letter-spacing: .5px;
+    }
+
+    .bar-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--t2);
+    }
+
+    .bar-title span {
+      color: var(--orange);
+    }
+
+    .bar-right {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge-month {
+      background: var(--orange);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 20px;
+    }
+
+    .badge-conf {
+      background: rgba(0, 0, 0, .04);
+      border: 1px solid rgba(0, 0, 0, .1);
+      color: var(--tm);
+      font-size: 10px;
+      padding: 4px 10px;
+      border-radius: 20px;
+    }
+
+    /* ── TABS ── */
+    .tabs {
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, .04);
+    }
+
+    .tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab {
+      padding: 12px 16px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--tm);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      white-space: nowrap;
+      transition: all .2s;
+      user-select: none;
+    }
+
+    .tab:hover {
+      color: var(--t1);
+    }
+
+    .tab.active {
+      color: var(--orange);
+      border-bottom-color: var(--orange);
+      font-weight: 700;
+    }
+
+    /* ── MAIN ── */
+    .main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+      animation: fadeUp .3s ease;
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px)
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0)
+      }
+    }
+
+    /* ── CARD ── */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      margin-bottom: 16px;
+      overflow: hidden;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, .05);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 15px 20px;
+      border-bottom: 1px solid var(--border);
+      background: #fafbfc;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 700;
+      flex: 1;
+    }
+
+    .card-body {
+      padding: 20px;
+    }
+
+    /* ── SECTION BLOCKS (collapsible) ── */
+    .section {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      margin-bottom: 14px;
+      overflow: hidden;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, .05);
+    }
+
+    .sec-hdr {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 20px;
+      cursor: pointer;
+      user-select: none;
+      transition: background .2s;
+    }
+
+    .sec-hdr:hover {
+      background: #fdf2ef;
+    }
+
+    .sec-num {
+      width: 26px;
+      height: 26px;
+      background: linear-gradient(135deg, var(--orange), var(--orange2));
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 800;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .sec-num.blue {
+      background: linear-gradient(135deg, var(--blue), #7B61FF);
+    }
+
+    .sec-num.green {
+      background: linear-gradient(135deg, var(--green), #00A87A);
+    }
+
+    .sec-num.purple {
+      background: linear-gradient(135deg, var(--purple), #9F67FF);
+    }
+
+    .sec-title {
+      font-size: 14px;
+      font-weight: 700;
+      flex: 1;
+    }
+
+    .sec-label {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--tm);
+      background: rgba(0, 0, 0, .05);
+      padding: 2px 8px;
+      border-radius: 10px;
+    }
+
+    .chevron {
+      color: var(--tm);
+      font-size: 11px;
+      transition: transform .25s;
+    }
+
+    .chevron.open {
+      transform: rotate(180deg);
+    }
+
+    .sec-body {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height .4s ease;
+    }
+
+    .sec-body.open {
+      max-height: 3000px;
+    }
+
+    .sec-inner {
+      padding: 16px 20px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* ── SUBSECTIONS inside section ── */
+    .subsec {
+      margin-bottom: 14px;
+    }
+
+    .subsec:last-child {
+      margin-bottom: 0;
+    }
+
+    .subsec-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .8px;
+      color: var(--tm);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .subsec-title::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* ── BULLET ITEMS ── */
+    .bullet {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--t2);
+    }
+
+    .bullet:last-child {
+      margin-bottom: 0;
+    }
+
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--orange);
+      flex-shrink: 0;
+      margin-top: 7px;
+    }
+
+    .ht {
+      display: inline;
+      padding: 1px 5px;
+      border-radius: 3px;
+      font-weight: 600;
+      font-size: 12px;
+      margin: 0 1px;
+    }
+
+    .ht-g {
+      background: var(--green-d);
+      color: var(--green);
+    }
+
+    .ht-r {
+      background: var(--red-d);
+      color: var(--red);
+    }
+
+    .ht-b {
+      background: var(--blue-d);
+      color: var(--blue);
+    }
+
+    .ht-o {
+      background: rgba(238, 77, 45, .10);
+      color: var(--orange);
+    }
+
+    .ht-p {
+      background: var(--purple-d);
+      color: var(--purple);
+    }
+
+    .ht-y {
+      background: var(--yellow-d);
+      color: var(--yellow);
+    }
+
+    /* ── EDITABLE DROPDOWN ITEMS ── */
+    .drop-item {
+      border: 1px solid var(--border);
+      border-radius: var(--rs);
+      margin-bottom: 10px;
+      overflow: hidden;
+      background: #fff;
+    }
+
+    .drop-hdr {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px;
+      cursor: pointer;
+      background: #f8f9fa;
+      transition: background .2s;
+      user-select: none;
+    }
+
+    .drop-hdr:hover {
+      background: #fdf2ef;
+    }
+
+    .drop-icon {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .drop-name {
+      font-size: 13px;
+      font-weight: 600;
+      flex: 1;
+    }
+
+    .drop-status {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 10px;
+    }
+
+    .status-live {
+      background: var(--green-d);
+      color: var(--green);
+    }
+
+    .status-dev {
+      background: var(--yellow-d);
+      color: var(--yellow);
+    }
+
+    .status-plan {
+      background: var(--blue-d);
+      color: var(--blue);
+    }
+
+    .status-hold {
+      background: var(--red-d);
+      color: var(--red);
+    }
+
+    .drop-chev {
+      color: var(--tm);
+      font-size: 11px;
+      transition: transform .25s;
+    }
+
+    .drop-chev.open {
+      transform: rotate(180deg);
+    }
+
+    .drop-body {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height .35s ease;
+    }
+
+    .drop-body.open {
+      max-height: 1000px;
+    }
+
+    .drop-inner {
+      padding: 14px 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .field-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .7px;
+      color: var(--tm);
+      margin-bottom: 5px;
+      margin-top: 10px;
+    }
+
+    .field-label:first-child {
+      margin-top: 0;
+    }
+
+    .field-input {
+      width: 100%;
+      background: #f8f9fa;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      color: var(--t1);
+      resize: vertical;
+      outline: none;
+      transition: border-color .2s;
+      min-height: 36px;
+    }
+
+    .field-input:focus {
+      border-color: rgba(238, 77, 45, .4);
+      background: #fff;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media(max-width:640px) {
+      .field-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field-select {
+      width: 100%;
+      background: #f8f9fa;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      color: var(--t1);
+      outline: none;
+      cursor: pointer;
+      transition: border-color .2s;
+    }
+
+    .field-select:focus {
+      border-color: rgba(238, 77, 45, .4);
+      background: #fff;
+    }
+
+    .btn-save {
+      margin-top: 12px;
+      background: linear-gradient(135deg, var(--orange), var(--orange2));
+      color: #fff;
+      font-family: 'Inter', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 16px;
+      border: none;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: opacity .2s;
+    }
+
+    .btn-save:hover {
+      opacity: .85;
+    }
+
+    /* ── HEADCOUNT CHARTER TABLE ── */
+    .hc-split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    @media(max-width:800px) {
+      .hc-split {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .hc-table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+
+    th {
+      text-align: left;
+      padding: 8px 10px;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .6px;
+      color: var(--tm);
+      border-bottom: 1px solid var(--border);
+      background: #fafbfc;
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 9px 10px;
+      color: var(--t2);
+      border-bottom: 1px solid rgba(0, 0, 0, .04);
+    }
+
+    tr:hover td {
+      background: #fdf2ef;
+      color: var(--t1);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .td-role {
+      font-weight: 600;
+      color: var(--t1);
+    }
+
+    .td-diff-pos {
+      color: var(--green);
+      font-weight: 600;
+    }
+
+    .td-diff-neg {
+      color: var(--red);
+      font-weight: 600;
+    }
+
+    .td-traffic {
+      color: var(--blue);
+      font-weight: 500;
+    }
+
+    .th-before {
+      background: linear-gradient(135deg, rgba(238, 77, 45, .08), rgba(238, 77, 45, .04));
+    }
+
+    .th-after {
+      background: linear-gradient(135deg, rgba(10, 158, 118, .08), rgba(10, 158, 118, .04));
+    }
+
+    .section-tag {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: .8px;
+      padding: 3px 8px;
+      border-radius: 4px;
+      margin-bottom: 10px;
+      display: inline-block;
+    }
+
+    .tag-before {
+      background: rgba(238, 77, 45, .1);
+      color: var(--orange);
+    }
+
+    .tag-after {
+      background: var(--green-d);
+      color: var(--green);
+    }
+
+    /* ── CHART AREA ── */
+    .chart-wrap {
+      background: #fafbfc;
+      border: 1px solid var(--border);
+      border-radius: var(--rs);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .chart-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--t2);
+      margin-bottom: 12px;
+    }
+
+    /* ── PROJECT HEALTH TABLE ── */
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 10px;
+    }
+
+    .pill-live {
+      background: var(--green-d);
+      color: var(--green);
+    }
+
+    .pill-dev {
+      background: var(--yellow-d);
+      color: var(--yellow);
+    }
+
+    .pill-plan {
+      background: var(--blue-d);
+      color: var(--blue);
+    }
+
+    .pill-hold {
+      background: var(--red-d);
+      color: var(--red);
+    }
+
+    .pill-review {
+      background: var(--purple-d);
+      color: var(--purple);
+    }
+
+    /* ── PROJECT HEALTH MASTER — PHASE STYLES ── */
+    .ph-tag {
+      display: inline-flex;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 10px;
+      white-space: nowrap;
+    }
+
+    .tag-lived {
+      background: rgba(10, 158, 118, .12);
+      color: #0A9E76;
+    }
+
+    .tag-developing {
+      background: rgba(217, 119, 6, .12);
+      color: #D97706;
+    }
+
+    .tag-not-started {
+      background: rgba(154, 165, 180, .15);
+      color: #6b7a8d;
+    }
+
+    .tag-greyscale {
+      background: rgba(43, 127, 212, .12);
+      color: #2B7FD4;
+    }
+
+    .tag-initiation {
+      background: rgba(124, 58, 237, .12);
+      color: #7C3AED;
+    }
+
+    .tag-ongoing {
+      background: rgba(43, 127, 212, .12);
+      color: #2B7FD4;
+    }
+
+    .tag-completed {
+      background: rgba(10, 158, 118, .12);
+      color: #0A9E76;
+    }
+
+    .tag-na {
+      background: rgba(154, 165, 180, .12);
+      color: #9aa5b4;
+    }
+
+    .phase-bar-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .phase-steps {
+      display: flex;
+      gap: 2px;
+      flex: 1;
+      margin-top: 4px;
+    }
+
+    .phase-step {
+      height: 5px;
+      border-radius: 3px;
+      flex: 1;
+      background: rgba(0, 0, 0, 0.07);
+      transition: background .3s;
+    }
+
+    .phase-step.active {
+      background: currentColor;
+    }
+
+    .edit-row-form td {
+      background: #fffbf9 !important;
+      padding: 10px 8px !important;
+    }
+
+    .edit-row-form td:hover {
+      background: #fffbf9 !important;
+    }
+
+    #ph-table td {
+      padding: 9px 8px;
+      font-size: 12px;
+      vertical-align: middle;
+    }
+
+    #ph-table tr:hover td {
+      background: #f9f4f2;
+    }
+
+    .pillar-badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .5px;
+    }
+
+    .pillar-hco {
+      background: rgba(238, 77, 45, .10);
+      color: #EE4D2D;
+      border: 1px solid rgba(238, 77, 45, .2);
+    }
+
+    .pillar-pe {
+      background: rgba(43, 127, 212, .10);
+      color: #2B7FD4;
+      border: 1px solid rgba(43, 127, 212, .2);
+    }
+
+    .pillar-rqc {
+      background: rgba(124, 58, 237, .10);
+      color: #7C3AED;
+      border: 1px solid rgba(124, 58, 237, .2);
+    }
+
+    .btn-edit-row {
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      cursor: pointer;
+      color: var(--tm);
+      transition: all .18s;
+      white-space: nowrap;
+    }
+
+    .btn-edit-row:hover {
+      background: rgba(238, 77, 45, .08);
+      border-color: rgba(238, 77, 45, .3);
+      color: var(--orange);
+    }
+
+    .btn-save-row {
+      background: var(--orange);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      cursor: pointer;
+      transition: opacity .2s;
+      margin-right: 4px;
+    }
+
+    .btn-save-row:hover {
+      opacity: .85;
+    }
+
+    .btn-del-row {
+      background: transparent;
+      border: 1px solid rgba(224, 45, 74, .3);
+      color: var(--red);
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      cursor: pointer;
+      transition: all .18s;
+    }
+
+    .btn-del-row:hover {
+      background: var(--red-d);
+    }
+
+    .inline-input {
+      width: 100%;
+      background: #fff;
+      border: 1px solid rgba(238, 77, 45, .3);
+      border-radius: 5px;
+      padding: 5px 8px;
+      font-family: 'Inter', sans-serif;
+      font-size: 11.5px;
+      color: var(--t1);
+      outline: none;
+    }
+
+    .inline-input:focus {
+      border-color: var(--orange);
+    }
+
+    .inline-select {
+      width: 100%;
+      background: #fff;
+      border: 1px solid rgba(238, 77, 45, .3);
+      border-radius: 5px;
+      padding: 5px 6px;
+      font-family: 'Inter', sans-serif;
+      font-size: 11.5px;
+      color: var(--t1);
+      outline: none;
+      cursor: pointer;
+    }
+
+    /* ── STICKY PH HEADER ── */
+    .ph-sticky {
+      position: sticky;
+      top: 89px;
+      z-index: 50;
+      background: var(--bg);
+      padding: 14px 20px 0;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, .06);
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* Full-width table for tab-ph */
+    #tab-ph {
+      padding: 0 !important;
+    }
+
+    #ph-table {
+      width: 100%;
+      table-layout: auto;
+      border-collapse: collapse;
+    }
+
+    #ph-table thead th {
+      position: sticky;
+      z-index: 4;
+      background: inherit;
+      white-space: nowrap;
+      padding: 7px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .3px;
+    }
+
+    #ph-table td {
+      padding: 8px 8px;
+      font-size: 12px;
+      vertical-align: middle;
+    }
+
+    #ph-table tr:hover td {
+      background: #f9f4f2;
+    }
+
+    .ph-card-full {
+      margin: 0 !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      border-top: none !important;
+      overflow: visible !important;
+    }
+
+    /* HC breakdown cells */
+    .hc-num {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--t1);
+      text-align: center;
+    }
+
+    .hc-na {
+      font-size: 11px;
+      color: var(--tm);
+      text-align: center;
+    }
+
+    .feat-badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 10px;
+      white-space: nowrap;
+    }
+
+    .feat-reg {
+      background: rgba(43, 127, 212, .12);
+      color: #2B7FD4;
+    }
+
+    .feat-local {
+      background: rgba(10, 158, 118, .12);
+      color: #0A9E76;
+    }
+
+    .feat-both {
+      background: rgba(124, 58, 237, .12);
+      color: #7C3AED;
+    }
+
+    /* ── AI LIST ── */
+    .ai-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
+      margin-top: 4px;
+    }
+
+    .ai-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 16px 18px;
+      transition: all .2s;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, .05);
+    }
+
+    .ai-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, .10);
+      border-color: rgba(238, 77, 45, .2);
+    }
+
+    .ai-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .ai-name {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .ai-team {
+      font-size: 10px;
+      color: var(--tm);
+      margin-top: 2px;
+    }
+
+    .ai-desc {
+      font-size: 12px;
+      color: var(--t2);
+      line-height: 1.5;
+    }
+
+    /* ── SUMMARY KPI STRIP ── */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    @media(max-width:700px) {
+      .kpi-strip {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .kpi-mini {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 14px 16px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, .05);
+      transition: all .25s;
+    }
+
+    .kpi-mini::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: var(--accent, var(--orange));
+      opacity: .9;
+    }
+
+    .kpi-mini:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, .10);
+    }
+
+    .kpi-mini-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .7px;
+      color: var(--tm);
+      margin-bottom: 6px;
+    }
+
+    .kpi-mini-val {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -.5px;
+    }
+
+    .kpi-mini-sub {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--tm);
+      margin-top: 3px;
+    }
+
+    /* ── ADD ROW BUTTON ── */
+    .btn-add {
+      background: #f0f7ff;
+      border: 1px dashed var(--blue);
+      color: var(--blue);
+      font-family: 'Inter', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all .2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .btn-add:hover {
+      background: var(--blue-d);
+    }
+
+    /* ── INITIATIVE FORM ── */
+    .initiative-form {
+      background: #f8f9fa;
+      border: 1px dashed var(--border);
+      border-radius: var(--rs);
+      padding: 14px 16px;
+      margin-top: 10px;
+    }
+
+    /* ── PILLAR UPDATE FORM ── */
+    .pillar-update-form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .puf-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .puf-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--tm);
+      background: rgba(238, 77, 45, .12);
+      padding: 6px 12px;
+      border-radius: 5px 5px 0 0;
+      border-bottom: 1px solid rgba(238, 77, 45, .2);
+    }
+
+    .puf-input {
+      border: 1px solid var(--border);
+      background: #fff;
+      padding: 10px 12px;
+      font-family: 'Inter', sans-serif;
+      font-size: 12px;
+      color: var(--t1);
+      border-radius: 0 0 5px 5px;
+      outline: none;
+      resize: vertical;
+      min-height: 60px;
+    }
+
+    .puf-input:focus {
+      border-color: var(--orange);
+    }
+
+    /* ── FOOTER ── */
+    .footer {
+      text-align: center;
+      padding: 24px;
+      color: var(--tm);
+      font-size: 11px;
+      border-top: 1px solid var(--border);
+      margin-top: 8px;
+    }
+
+    /* ── TOAST ── */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #fff;
+      border: 1px solid var(--green);
+      color: var(--green);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 11px 18px;
+      border-radius: 10px;
+      z-index: 999;
+      transform: translateY(80px);
+      opacity: 0;
+      transition: all .3s ease;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, .15);
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    /* ── PRINT helper ── */
+    @media print {
+
+      .top-bar,
+      .tabs {
+        position: static;
+      }
+
+      .toast {
+        display: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- TOP BAR -->
+  <div class="top-bar">
+    <div class="logo">CS OPS</div>
+    <div class="bar-title"><span>Pillar Update Dashboard</span> — Headcount &amp; AI Initiatives</div>
+    <div class="bar-right">
+      <span class="badge-month" id="month-badge">Jun 2026</span>
+      <button onclick="exportHTML()"
+        style="background:linear-gradient(135deg,#0A9E76,#00c491);color:#fff;border:none;font-family:'Inter',sans-serif;font-size:11px;font-weight:700;padding:5px 14px;border-radius:20px;cursor:pointer;display:flex;align-items:center;gap:5px;transition:opacity .2s;letter-spacing:.3px"
+        title="Export full dashboard as HTML file with all current data">
+        ⬇ Export Dashboard
+      </button>
+      <span class="badge-conf">🔒 Internal</span>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <div class="tab active" onclick="go('hc',this)">📊 Headcount Charter</div>
+    <div class="tab" onclick="go('ph',this)">📋 Project Health Master</div>
+    <div class="tab" onclick="go('hco',this)">👥 Headcount Optimization</div>
+    <div class="tab" onclick="go('pe',this)">⚡ Productivity Enhancement</div>
+    <div class="tab" onclick="go('rq',this)">🛡 Risk &amp; Quality Control</div>
+    <div class="tab" onclick="go('ai',this)">🤖 AI List</div>
+  </div>
+
+  <!-- ════════════════════════════════════════════════════
+     TAB 1 — HEADCOUNT CHARTER
+════════════════════════════════════════════════════ -->
+  <div id="tab-hc" class="tab-content active main">
+
+    <!-- KPI Strip -->
+    <div class="kpi-strip">
+      <div class="kpi-mini" style="--accent:var(--orange)">
+        <div class="kpi-mini-label">Original HC</div>
+        <div class="kpi-mini-val" id="orig-total">851</div>
+        <div class="kpi-mini-sub">Total headcount</div>
+      </div>
+      <div class="kpi-mini" style="--accent:var(--green)">
+        <div class="kpi-mini-label">Optimized HC</div>
+        <div class="kpi-mini-val" id="new-total">785.95</div>
+        <div class="kpi-mini-sub">After optimization</div>
+      </div>
+      <div class="kpi-mini" style="--accent:var(--red)">
+        <div class="kpi-mini-label">HC Reduction</div>
+        <div class="kpi-mini-val" id="hc-diff">-65.05</div>
+        <div class="kpi-mini-sub">vs original</div>
+      </div>
+      <div class="kpi-mini" style="--accent:var(--blue)">
+        <div class="kpi-mini-label">Job Roles</div>
+        <div class="kpi-mini-val">13</div>
+        <div class="kpi-mini-sub">Role categories</div>
+      </div>
+    </div>
+
+    <!-- Chart -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">HC Range Comparison — Original vs After Optimization</div>
+        <select class="field-select" style="width:auto;font-size:11px" onchange="updateChart(this.value)">
+          <option value="both">Both: HC Range + Cumulative</option>
+          <option value="hc">HC Range only</option>
+          <option value="cum">Cumulative % only</option>
+        </select>
+      </div>
+      <div class="card-body">
+        <div class="chart-wrap">
+          <canvas id="hcChart" height="90"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Before / After Tables -->
+    <div class="hc-split">
+      <!-- ORIGINAL -->
+      <div class="card">
+        <div class="card-header">
+          <span class="section-tag tag-before">Original</span>
+          <div class="card-title" style="margin-left:4px">Current Structure</div>
+        </div>
+        <div class="card-body" style="padding:0">
+          <div class="hc-table-wrap">
+            <table id="tbl-orig">
+              <thead>
+                <tr class="th-before">
+                  <th>Job Role Name</th>
+                  <th>Sub Team</th>
+                  <th>HC Range</th>
+                  <th>Traffic</th>
+                  <th>Cumulative</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-orig">
+                <tr>
+                  <td class="td-role">CS L1 Agent</td>
+                  <td>CS</td>
+                  <td>410</td>
+                  <td class="td-traffic">48.18%</td>
+                  <td>48.18%</td>
+                </tr>
+                <tr>
+                  <td class="td-role">RR DMS</td>
+                  <td>RR</td>
+                  <td>240</td>
+                  <td class="td-traffic">28.20%</td>
+                  <td>76.38%</td>
+                </tr>
+                <tr>
+                  <td class="td-role">Shop Chat Agent</td>
+                  <td>SS</td>
+                  <td>70</td>
+                  <td class="td-traffic">8.23%</td>
+                  <td>84.61%</td>
+                </tr>
+                <tr>
+                  <td class="td-role">CS QA</td>
+                  <td>CS</td>
+                  <td>37</td>
+                  <td class="td-traffic">4.35%</td>
+                  <td>88.95%</td>
+                </tr>
+                <tr>
+                  <td class="td-role">Ops KAM</td>
+                  <td>SS</td>
+                  <td>25</td>
+                  <td class="td-traffic">2.94%</td>
+                  <td>91.89%</td>
+                </tr>
+                <tr>
+                  <td class="td-role">Listing Agent</td>
+                  <td>SS</td>
+                  <td>15</td>
+                  <td class="td-traffic">1.76%</td>
+                  <td>93.65%</td>
+                </tr>
+                <tr>
+                  <td class="td-role">RR QA</td>
+                  <td>RR</td>
+                  <td>12</td>
+                  <td class="td-traffic">1.41%</td>
+                  <td>95.06%</td>
+                </tr>
+                <tr>
+                  <td class="td-role">CS L2 Agent - SWAT</td>
+                  <td>CS</td>
+                  <td>10</td>
+                  <td class="td-traffic">1.18%</td>
+                  <td>96.24%</td>
+                </tr>
+                <tr>
+                  <td class="td-role">CS L2 Agent - Listing</td>
+                  <td>CS</td>
+                  <td>10</td>
+                  <td class="td-traffic">1.18%</td>
+                  <td>97.41%</td>
+                </tr>
+                <tr>
+                  <td class="td-role">CS L2 Agent - KOL</td>
+                  <td>CS</td>
+                  <td>8</td>
+                  <td class="td-traffic">0.94%</td>
+                  <td>98.35%</td>
+                </tr>
+                <tr>
+                  <td class="td-role">Shop Chat QA</td>
+                  <td>SS</td>
+                  <td>6</td>
+                  <td class="td-traffic">0.71%</td>
+                  <td>99.06%</td>
+                </tr>
+                <tr>
+                  <td class="td-role">RR L3 Agent</td>
+                  <td>RR</td>
+                  <td>5</td>
+                  <td class="td-traffic">0.59%</td>
+                  <td>99.65%</td>
+                </tr>
+                <tr>
+                  <td class="td-role">CS L2 Agent - Account</td>
+                  <td>CS</td>
+                  <td>3</td>
+                  <td class="td-traffic">0.35%</td>
+                  <td>100.00%</td>
+                </tr>
+                <tr>
+                  <td colspan="2" style="font-weight:700;color:var(--t1)">Total</td>
+                  <td style="font-weight:700;color:var(--orange)">851</td>
+                  <td colspan="2"></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- AFTER -->
+      <div class="card">
+        <div class="card-header">
+          <span class="section-tag tag-after">After</span>
+          <div class="card-title" style="margin-left:4px">Optimized Structure</div>
+        </div>
+        <div class="card-body" style="padding:0">
+          <div class="hc-table-wrap">
+            <table id="tbl-after">
+              <thead>
+                <tr class="th-after">
+                  <th>Job Role Name</th>
+                  <th>Sub Team</th>
+                  <th>HC Range</th>
+                  <th>Traffic</th>
+                  <th>Cumulative</th>
+                  <th>Δ</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-after">
+                <tr>
+                  <td class="td-role">CS L1 Agent</td>
+                  <td>CS</td>
+                  <td>387.2</td>
+                  <td class="td-traffic">45.50%</td>
+                  <td>45.50%</td>
+                  <td class="td-diff-neg">-22.8</td>
+                </tr>
+                <tr>
+                  <td class="td-role">RR DMS</td>
+                  <td>RR</td>
+                  <td>240</td>
+                  <td class="td-traffic">28.20%</td>
+                  <td>73.70%</td>
+                  <td>—</td>
+                </tr>
+                <tr>
+                  <td class="td-role">Shop Chat Agent</td>
+                  <td>SS</td>
+                  <td>57.95</td>
+                  <td class="td-traffic">6.81%</td>
+                  <td>80.51%</td>
+                  <td class="td-diff-neg">-12.05</td>
+                </tr>
+                <tr>
+                  <td class="td-role">CS QA</td>
+                  <td>CS</td>
+                  <td>9.4</td>
+                  <td class="td-traffic">1.10%</td>
+                  <td>81.62%</td>
+                  <td class="td-diff-neg">-27.6</td>
+                </tr>
+                <tr>
+                  <td class="td-role">Ops KAM</td>
+                  <td>SS</td>
+                  <td>25</td>
+                  <td class="td-traffic">2.94%</td>
+                  <td>84.55%</td>
+                  <td>—</td>
+                </tr>
+                <tr>
+                  <td class="td-role">Listing Agent</td>
+                  <td>SS</td>
+                  <td>15</td>
+                  <td class="td-traffic">1.76%</td>
+                  <td>86.32%</td>
+                  <td>—</td>
+                </tr>
+                <tr>
+                  <td class="td-role">RR QA</td>
+                  <td>RR</td>
+                  <td>12</td>
+                  <td class="td-traffic">1.41%</td>
+                  <td>87.73%</td>
+                  <td>—</td>
+                </tr>
+                <tr>
+                  <td class="td-role">CS L2 Agent - SWAT</td>
+                  <td>CS</td>
+                  <td>10</td>
+                  <td class="td-traffic">1.18%</td>
+                  <td>88.90%</td>
+                  <td>—</td>
+                </tr>
+                <tr>
+                  <td class="td-role">CS L2 Agent - Listing</td>
+                  <td>CS</td>
+                  <td>10</td>
+                  <td class="td-traffic">1.18%</td>
+                  <td>90.08%</td>
+                  <td>—</td>
+                </tr>
+                <tr>
+                  <td class="td-role">CS L2 Agent - KOL</td>
+                  <td>CS</td>
+                  <td>8</td>
+                  <td class="td-traffic">0.94%</td>
+                  <td>91.02%</td>
+                  <td>—</td>
+                </tr>
+                <tr>
+                  <td class="td-role">Shop Chat QA</td>
+                  <td>SS</td>
+                  <td>5.4</td>
+                  <td class="td-traffic">0.63%</td>
+                  <td>91.65%</td>
+                  <td class="td-diff-neg">-0.6</td>
+                </tr>
+                <tr>
+                  <td class="td-role">RR L3 Agent</td>
+                  <td>RR</td>
+                  <td>3</td>
+                  <td class="td-traffic">0.35%</td>
+                  <td>92.00%</td>
+                  <td class="td-diff-neg">-2</td>
+                </tr>
+                <tr>
+                  <td class="td-role">CS L2 Agent - Account</td>
+                  <td>CS</td>
+                  <td>3</td>
+                  <td class="td-traffic">0.35%</td>
+                  <td>92.36%</td>
+                  <td>—</td>
+                </tr>
+                <tr>
+                  <td colspan="2" style="font-weight:700;color:var(--t1)">Total</td>
+                  <td style="font-weight:700;color:var(--green)">785.95</td>
+                  <td colspan="2"></td>
+                  <td class="td-diff-neg" style="font-weight:700">-65.05</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Summary note -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Summary Notes</div>
+      </div>
+      <div class="card-body">
+        <textarea class="field-input" id="hc-summary" rows="4"
+          placeholder="Add notes about the headcount charter rationale, assumptions, or key decisions here…"></textarea>
+      </div>
+    </div>
+
+  </div><!-- /hc -->
+
+  <!-- ════════════════════════════════════════════════════
+     TAB 2 — PROJECT HEALTH MASTER
+════════════════════════════════════════════════════ -->
+  <div id="tab-ph" class="tab-content">
+
+    <!-- ── STICKY ZONE: KPI + Legend + Filter + Add ── -->
+    <div class="ph-sticky" id="ph-sticky">
+      <!-- KPI Row -->
+      <div class="kpi-strip" style="grid-template-columns:repeat(6,1fr);margin-bottom:10px">
+        <div class="kpi-mini" style="--accent:#0A9E76">
+          <div class="kpi-mini-label">Lived</div>
+          <div class="kpi-mini-val" id="cnt-lived">0</div>
+        </div>
+        <div class="kpi-mini" style="--accent:#D97706">
+          <div class="kpi-mini-label">Developing</div>
+          <div class="kpi-mini-val" id="cnt-dev">0</div>
+        </div>
+        <div class="kpi-mini" style="--accent:#9aa5b4">
+          <div class="kpi-mini-label">Not Started</div>
+          <div class="kpi-mini-val" id="cnt-ns">0</div>
+        </div>
+        <div class="kpi-mini" style="--accent:#2B7FD4">
+          <div class="kpi-mini-label">Greyscale</div>
+          <div class="kpi-mini-val" id="cnt-grey">0</div>
+        </div>
+        <div class="kpi-mini" style="--accent:#7C3AED">
+          <div class="kpi-mini-label">Initiation</div>
+          <div class="kpi-mini-val" id="cnt-init">0</div>
+        </div>
+        <div class="kpi-mini" style="--accent:#EE4D2D">
+          <div class="kpi-mini-label">Total</div>
+          <div class="kpi-mini-val" id="cnt-total">0</div>
+        </div>
+      </div>
+      <!-- Legend + controls in one row -->
+      <div style="display:flex;flex-wrap:wrap;gap:8px;padding-bottom:12px;align-items:center">
+        <span style="font-size:11px;font-weight:700;color:var(--tm)">Dev:</span>
+        <span class="ph-tag tag-lived">Lived</span>
+        <span class="ph-tag tag-developing">Developing</span>
+        <span class="ph-tag tag-not-started">Not Started</span>
+        <span class="ph-tag tag-greyscale">Greyscale</span>
+        <span class="ph-tag tag-initiation">Initiation</span>
+        <span style="font-size:11px;font-weight:700;color:var(--tm);margin-left:8px">Imp:</span>
+        <span class="ph-tag tag-ongoing">On-Going</span>
+        <span class="ph-tag tag-completed">Completed</span>
+        <span class="ph-tag tag-na">N/A</span>
+        <div style="margin-left:auto;display:flex;gap:8px;align-items:center">
+          <select class="field-select" style="width:auto;font-size:11px" onchange="filterPH(this.value)" id="ph-filter">
+            <option value="">All Pillars</option>
+            <option>Headcount Optimization</option>
+            <option>Productivity Enhancement</option>
+            <option>Risk &amp; Quality Control</option>
+          </select>
+          <button class="btn-add" style="margin-top:0" onclick="toggleAddForm()">+ Add Project</button>
+          <button class="btn-add" style="margin-top:0;background:#fff5f5;border-color:var(--red);color:var(--red)"
+            onclick="resetPH()">↺ Reset</button>
+        </div>
+      </div>
+    </div><!-- /ph-sticky -->
+
+    <!-- Full-width card (no margin, no border-radius) -->
+    <div class="card ph-card-full">
+
+      <!-- ADD PROJECT FORM -->
+      <div id="ph-add-form"
+        style="display:none;padding:16px 20px;border-bottom:1px solid var(--border);background:#fdf9f7">
+        <div style="font-size:13px;font-weight:700;margin-bottom:12px;color:var(--orange)">➕ New Project</div>
+        <!-- Row 1: General -->
+        <div style="display:grid;grid-template-columns:1.6fr 0.8fr 1fr 1fr 1.6fr;gap:10px">
+          <div>
+            <div class="field-label">Pillar</div>
+            <select class="field-select" id="add-pillar">
+              <option>Headcount Optimization</option>
+              <option>Productivity Enhancement</option>
+              <option>Risk &amp; Quality Control</option>
+            </select>
+          </div>
+          <div>
+            <div class="field-label">Team</div>
+            <select class="field-select" id="add-team">
+              <option>CS</option>
+              <option>RR</option>
+              <option>Seller Service</option>
+              <option>All Team</option>
+            </select>
+          </div>
+          <div>
+            <div class="field-label">Scope</div><input class="field-input" type="text" id="add-scope"
+              placeholder="Ticket Handling" />
+          </div>
+          <div>
+            <div class="field-label">Feature / Action</div><input class="field-input" type="text" id="add-feature"
+              placeholder="Chatbot" />
+          </div>
+          <div>
+            <div class="field-label">Use Case</div><input class="field-input" type="text" id="add-usecase"
+              placeholder="Short description…" />
+          </div>
+        </div>
+        <!-- Row 2: Phase + PIC -->
+        <div style="display:grid;grid-template-columns:1fr 0.6fr 1fr 0.8fr 0.7fr 0.9fr;gap:10px;margin-top:10px">
+          <div>
+            <div class="field-label">Dev Phase</div>
+            <select class="field-select" id="add-dev">
+              <option>Lived</option>
+              <option>Developing</option>
+              <option>Not Started</option>
+              <option>Greyscale</option>
+              <option>Initiation</option>
+            </select>
+          </div>
+          <div>
+            <div class="field-label">Live ETA</div><input class="field-input" type="text" id="add-eta"
+              placeholder="Q3/26" />
+          </div>
+          <div>
+            <div class="field-label">Improvement Phase</div>
+            <select class="field-select" id="add-imp">
+              <option>On-Going</option>
+              <option>Completed</option>
+              <option>N/A</option>
+            </select>
+          </div>
+          <div>
+            <div class="field-label">Performance (MTD)</div><input class="field-input" type="text" id="add-perf"
+              placeholder="91.3% DR" />
+          </div>
+          <div>
+            <div class="field-label">Target</div><input class="field-input" type="text" id="add-target"
+              placeholder="92.5%" />
+          </div>
+          <div>
+            <div class="field-label">PIC</div><input class="field-input" type="text" id="add-pic" placeholder="Name" />
+          </div>
+        </div>
+        <!-- Row 3: Impact -->
+        <div style="display:grid;grid-template-columns:1.4fr 1.2fr 1fr 1fr 1fr 1fr;gap:10px;margin-top:10px">
+          <div>
+            <div class="field-label">HC Type</div>
+            <select class="field-select" id="add-hc-type">
+              <option value="">— Select —</option>
+              <option>BPO Frontline</option>
+              <option>BPO Non-Frontline</option>
+              <option>Inhouse Frontline</option>
+              <option>Inhouse Non-Frontline</option>
+            </select>
+          </div>
+          <div>
+            <div class="field-label">Type of BPO (Job Role)</div>
+            <select class="field-select" id="add-bpo-type">
+              <option value="">— Select —</option>
+              <option>CS L1</option>
+              <option>RR DMS</option>
+              <option>Shop Chat</option>
+              <option>CS QA</option>
+              <option>Ops KAM</option>
+              <option>Listing</option>
+              <option>RR QA</option>
+              <option>L2-SWAT</option>
+              <option>L2-Listing</option>
+              <option>L2-KOL</option>
+              <option>Shop QA</option>
+              <option>RR L3</option>
+              <option>L2-Acc</option>
+            </select>
+          </div>
+          <div>
+            <div class="field-label">Capacity Uplift</div><input class="field-input" type="text" id="add-uplift"
+              placeholder="e.g. 5%" />
+          </div>
+          <div>
+            <div class="field-label">Cost Saving</div><input class="field-input" type="text" id="add-cost"
+              placeholder="$101,520" />
+          </div>
+          <div>
+            <div class="field-label">Reg / Local</div>
+            <select class="field-select" id="add-feat-type">
+              <option value="">Both</option>
+              <option>Reg Feature</option>
+              <option>Local Feature</option>
+            </select>
+          </div>
+        </div>
+        <div style="margin-top:12px;display:flex;gap:8px">
+          <button class="btn-save" onclick="addProject()">✓ Add Project</button>
+          <button class="btn-save" style="background:#eee;color:var(--t2)" onclick="toggleAddForm()">Cancel</button>
+        </div>
+      </div>
+
+      <!-- TABLE (no overflow wrapper = full width) -->
+      <table id="ph-table">
+        <thead id="ph-thead">
+          <tr>
+            <th colspan="5" style="background:#2c3e6b;color:#fff;text-align:center">General Info</th>
+            <th colspan="2"
+              style="background:#7a3f7a;color:#fff;text-align:center;border-left:2px solid rgba(255,255,255,.2)">
+              Development Phase</th>
+            <th colspan="3"
+              style="background:#1a6b5a;color:#fff;text-align:center;border-left:2px solid rgba(255,255,255,.2)">
+              Improvement &amp; Performance</th>
+            <th colspan="2"
+              style="background:#5a4020;color:#fff;text-align:center;border-left:2px solid rgba(255,255,255,.2)">HC
+              &amp; BPO</th>
+            <th colspan="4"
+              style="background:#1a4a6b;color:#fff;text-align:center;border-left:2px solid rgba(255,255,255,.2)">Impact
+              &amp; Classification</th>
+            <th style="background:#2c3e6b;color:#fff"></th>
+          </tr>
+          <tr>
+            <th style="background:#3a4f82;color:#dde4ff;min-width:80px">Pillar</th>
+            <th style="background:#3a4f82;color:#dde4ff;min-width:50px">Team</th>
+            <th style="background:#3a4f82;color:#dde4ff;min-width:90px">Scope</th>
+            <th style="background:#3a4f82;color:#dde4ff;min-width:100px">Feature / Action</th>
+            <th style="background:#3a4f82;color:#dde4ff;min-width:130px">Use Case</th>
+            <th style="background:#9b5c9b;color:#fce4fc;border-left:2px solid rgba(255,255,255,.2);min-width:120px">Dev
+              Status</th>
+            <th style="background:#9b5c9b;color:#fce4fc;min-width:50px">ETA</th>
+            <th style="background:#228b70;color:#d0fff4;border-left:2px solid rgba(255,255,255,.2);min-width:110px">
+              Improvement</th>
+            <th style="background:#228b70;color:#d0fff4;min-width:75px">Perf (MTD)</th>
+            <th style="background:#228b70;color:#d0fff4;min-width:65px">Target</th>
+            <th style="background:#7a5a2a;color:#ffeedd;border-left:2px solid rgba(255,255,255,.2);min-width:110px">HC
+              Type</th>
+            <th style="background:#7a5a2a;color:#ffeedd;min-width:80px">Type of BPO</th>
+            <th style="background:#2a5a7a;color:#ddf0ff;border-left:2px solid rgba(255,255,255,.2);min-width:70px">Cap.
+              Uplift</th>
+            <th style="background:#2a5a7a;color:#ddf0ff;min-width:80px">Cost Saving</th>
+            <th style="background:#2a5a7a;color:#ddf0ff;min-width:65px">Reg/Local</th>
+            <th style="background:#2a5a7a;color:#ddf0ff;min-width:70px">PIC</th>
+            <th style="background:#3a4f82;color:#dde4ff;min-width:55px">Edit</th>
+          </tr>
+        </thead>
+        <tbody id="ph-tbody"></tbody>
+      </table>
+    </div>
+
+  </div><!-- /ph -->
+
+  <!-- ════════════════════════════════════════════════════
+     TAB 3 — HEADCOUNT OPTIMIZATION
+════════════════════════════════════════════════════ -->
+  <div id="tab-hco" class="tab-content main">
+
+    <!-- Progress Update -->
+    <div class="section">
+      <div class="sec-hdr" onclick="tog('hco-prog','hco-prog-chev')">
+        <div class="sec-num">1</div>
+        <div class="sec-title">Progress Update</div>
+        <div class="sec-label">Headcount Optimization</div>
+        <div class="chevron open" id="hco-prog-chev">▼</div>
+      </div>
+      <div class="sec-body open" id="hco-prog">
+        <div class="sec-inner">
+          <div id="feed-list-hco-prog" style="margin-bottom:20px;display:flex;flex-direction:column;gap:12px"></div>
+          <div class="pillar-update-form">
+            <div class="puf-field">
+              <div class="puf-label">Title</div>
+              <textarea class="puf-input" rows="3" id="hco-prog-title"
+                placeholder="Title Content (Freetext input)"></textarea>
+            </div>
+            <div class="puf-field">
+              <div class="puf-label">Key Update</div>
+              <textarea class="puf-input" rows="3" id="hco-prog-keyupdate"
+                placeholder="Key Update Content (Freetext input)"></textarea>
+            </div>
+            <div class="puf-field">
+              <div class="puf-label">Link for reference</div>
+              <textarea class="puf-input" rows="3" id="hco-prog-link" placeholder="Link (Freetext input)"></textarea>
+            </div>
+            <div><button class="btn-save" onclick="saveFeed('hco','prog')">Save Update</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- New Initiative -->
+    <div class="section">
+      <div class="sec-hdr" onclick="tog('hco-init','hco-init-chev')">
+        <div class="sec-num blue">2</div>
+        <div class="sec-title">New Initiative</div>
+        <div class="sec-label">Headcount Optimization</div>
+        <div class="chevron open" id="hco-init-chev">▼</div>
+      </div>
+      <div class="sec-body open" id="hco-init">
+        <div class="sec-inner">
+          <div id="feed-list-hco-init" style="margin-bottom:20px;display:flex;flex-direction:column;gap:12px"></div>
+          <div class="pillar-update-form">
+            <div class="puf-field">
+              <div class="puf-label">Title</div>
+              <textarea class="puf-input" rows="3" id="hco-init-title"
+                placeholder="Title Content (Freetext input)"></textarea>
+            </div>
+            <div class="puf-field">
+              <div class="puf-label">Key Update</div>
+              <textarea class="puf-input" rows="3" id="hco-init-keyupdate"
+                placeholder="Key Update Content (Freetext input)"></textarea>
+            </div>
+            <div class="puf-field">
+              <div class="puf-label">Impact</div>
+              <textarea class="puf-input" rows="3" id="hco-init-impact"
+                placeholder="Impact (Freetext input)"></textarea>
+            </div>
+            <div class="puf-field">
+              <div class="puf-label">Link for reference</div>
+              <textarea class="puf-input" rows="3" id="hco-init-link" placeholder="Link (Freetext input)"></textarea>
+            </div>
+            <div><button class="btn-save" onclick="saveFeed('hco','init')">Save Update</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /hco -->
+
+  <!-- ════════════════════════════════════════════════════
+     TAB 4 — PRODUCTIVITY ENHANCEMENT
+════════════════════════════════════════════════════ -->
+  <div id="tab-pe" class="tab-content main">
+
+    <!-- Progress Update -->
+    <div class="section">
+      <div class="sec-hdr" onclick="tog('pe-prog','pe-prog-chev')">
+        <div class="sec-num">1</div>
+        <div class="sec-title">Progress Update</div>
+        <div class="sec-label">Productivity Enhancement</div>
+        <div class="chevron open" id="pe-prog-chev">▼</div>
+      </div>
+      <div class="sec-body open" id="pe-prog">
+        <div class="sec-inner">
+          <div id="feed-list-pe-prog" style="margin-bottom:20px;display:flex;flex-direction:column;gap:12px"></div>
+          <div class="pillar-update-form">
+            <div class="puf-field">
+              <div class="puf-label">Title</div>
+              <textarea class="puf-input" rows="3" id="pe-prog-title"
+                placeholder="Title Content (Freetext input)"></textarea>
+            </div>
+            <div class="puf-field">
+              <div class="puf-label">Key Update</div>
+              <textarea class="puf-input" rows="3" id="pe-prog-keyupdate"
+                placeholder="Key Update Content (Freetext input)"></textarea>
+            </div>
+            <div class="puf-field">
+              <div class="puf-label">Link for reference</div>
+              <textarea class="puf-input" rows="3" id="pe-prog-link" placeholder="Link (Freetext input)"></textarea>
+            </div>
+            <div><button class="btn-save" onclick="saveFeed('pe','prog')">Save Update</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- New Initiative -->
+    <div class="section">
+      <div class="sec-hdr" onclick="tog('pe-init','pe-init-chev')">
+        <div class="sec-num blue">2</div>
+        <div class="sec-title">New Initiative</div>
+        <div class="sec-label">Productivity Enhancement</div>
+        <div class="chevron open" id="pe-init-chev">▼</div>
+      </div>
+      <div class="sec-body open" id="pe-init">
+        <div class="sec-inner">
+          <div id="feed-list-pe-init" style="margin-bottom:20px;display:flex;flex-direction:column;gap:12px"></div>
+          <div class="pillar-update-form">
+            <div class="puf-field">
+              <div class="puf-label">Title</div>
+              <textarea class="puf-input" rows="3" id="pe-init-title"
+                placeholder="Title Content (Freetext input)"></textarea>
+            </div>
+            <div class="puf-field">
+              <div class="puf-label">Key Update</div>
+              <textarea class="puf-input" rows="3" id="pe-init-keyupdate"
+                placeholder="Key Update Content (Freetext input)"></textarea>
+            </div>
+            <div class="puf-field">
+              <div class="puf-label">Impact</div>
+              <textarea class="puf-input" rows="3" id="pe-init-impact" placeholder="Impact (Freetext input)"></textarea>
+            </div>
+            <div class="puf-field">
+              <div class="puf-label">Link for reference</div>
+              <textarea class="puf-input" rows="3" id="pe-init-link" placeholder="Link (Freetext input)"></textarea>
+            </div>
+            <div><button class="btn-save" onclick="saveFeed('pe','init')">Save Update</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /pe -->
+
+
+
+
+  <!-- ════════════════════════════════════════════════════
+     TAB 5 — RISK & QUALITY CONTROL
+════════════════════════════════════════════════════ -->
+  <div id="tab-rq" class="tab-content main">
+
+    <!-- Progress Update -->
+    <div class="section">
+      <div class="sec-hdr" onclick="tog('rq-prog','rq-prog-chev')">
+        <div class="sec-num" style="background:linear-gradient(135deg,#E02D4A,#FF6B82)">1</div>
+        <div class="sec-title">Progress Update</div>
+        <div class="sec-label">Risk &amp; Quality Control</div>
+        <div class="chevron open" id="rq-prog-chev">▼</div>
+      </div>
+      <div class="sec-body open" id="rq-prog">
+        <div class="sec-inner">
+          <div id="feed-list-rq-prog" style="margin-bottom:20px;display:flex;flex-direction:column;gap:12px"></div>
+          <div class="pillar-update-form">
+            <div class="puf-field">
+              <div class="puf-label">Title</div>
+              <textarea class="puf-input" rows="3" id="rq-prog-title"
+                placeholder="Title Content (Freetext input)"></textarea>
+            </div>
+            <div class="puf-field">
+              <div class="puf-label">Key Update</div>
+              <textarea class="puf-input" rows="3" id="rq-prog-keyupdate"
+                placeholder="Key Update Content (Freetext input)"></textarea>
+            </div>
+            <div class="puf-field">
+              <div class="puf-label">Link for reference</div>
+              <textarea class="puf-input" rows="3" id="rq-prog-link" placeholder="Link (Freetext input)"></textarea>
+            </div>
+            <div><button class="btn-save" onclick="saveFeed('rq','prog')">Save Update</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- New Initiative -->
+    <div class="section">
+      <div class="sec-hdr" onclick="tog('rq-init','rq-init-chev')">
+        <div class="sec-num blue">2</div>
+        <div class="sec-title">New Initiative</div>
+        <div class="sec-label">Risk &amp; Quality Control</div>
+        <div class="chevron open" id="rq-init-chev">▼</div>
+      </div>
+      <div class="sec-body open" id="rq-init">
+        <div class="sec-inner">
+          <div id="feed-list-rq-init" style="margin-bottom:20px;display:flex;flex-direction:column;gap:12px"></div>
+          <div class="pillar-update-form">
+            <div class="puf-field">
+              <div class="puf-label">Title</div>
+              <textarea class="puf-input" rows="3" id="rq-init-title"
+                placeholder="Title Content (Freetext input)"></textarea>
+            </div>
+            <div class="puf-field">
+              <div class="puf-label">Key Update</div>
+              <textarea class="puf-input" rows="3" id="rq-init-keyupdate"
+                placeholder="Key Update Content (Freetext input)"></textarea>
+            </div>
+            <div class="puf-field">
+              <div class="puf-label">Impact</div>
+              <textarea class="puf-input" rows="3" id="rq-init-impact" placeholder="Impact (Freetext input)"></textarea>
+            </div>
+            <div class="puf-field">
+              <div class="puf-label">Link for reference</div>
+              <textarea class="puf-input" rows="3" id="rq-init-link" placeholder="Link (Freetext input)"></textarea>
+            </div>
+            <div><button class="btn-save" onclick="saveFeed('rq','init')">Save Update</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /rq -->
+
+  <!-- ════════════════════════════════════════════════════
+     TAB 6 — AI LIST
+════════════════════════════════════════════════════ -->
+  <div id="tab-ai" class="tab-content main">
+    <div class="card">
+      <div class="card-header" style="display:flex;align-items:center;justify-content:space-between">
+        <div class="card-title" id="ai-list-title" style="cursor:pointer" ondblclick="editAITitle(this)">AI Initiatives
+          — Full List</div>
+        <button class="btn-add" style="margin-top:0" onclick="addAIRow()">+ Add AI Idea</button>
+      </div>
+      <div class="card-body" style="padding:0">
+        <table id="ai-table" style="width:100%;border-collapse:collapse">
+          <thead>
+            <tr style="background:#f0f4ff">
+              <th
+                style="width:36px;padding:8px 10px;text-align:center;font-size:11px;color:var(--tm);border-bottom:2px solid var(--border)">
+                #</th>
+              <th
+                style="padding:8px 10px;font-size:11px;color:var(--tm);border-bottom:2px solid var(--border);min-width:60px">
+                Market</th>
+              <th
+                style="padding:8px 10px;font-size:11px;color:var(--orange);border-bottom:2px solid var(--border);min-width:160px">
+                Project Name</th>
+              <th
+                style="padding:8px 10px;font-size:11px;color:var(--tm);border-bottom:2px solid var(--border);min-width:130px">
+                CS/ RR/ SS Related?</th>
+              <th
+                style="padding:8px 10px;font-size:11px;color:var(--tm);border-bottom:2px solid var(--border);min-width:80px">
+                Team</th>
+              <th
+                style="padding:8px 10px;font-size:11px;color:var(--tm);border-bottom:2px solid var(--border);min-width:160px">
+                Usecase</th>
+              <th
+                style="padding:8px 10px;font-size:11px;color:var(--tm);border-bottom:2px solid var(--border);min-width:140px">
+                Link</th>
+              <th style="width:50px;padding:8px 10px;border-bottom:2px solid var(--border)"></th>
+            </tr>
+          </thead>
+          <tbody id="ai-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div><!-- /ai -->
+
+
+
+  <div class="footer">CS Ops Team · Pillar Update Dashboard · Internal · Updated <span id="footer-date"></span></div>
+  <div class="toast" id="toast-el"></div>
+
+  <script>
+    // ── DATE ──
+    const now = new Date();
+    document.getElementById('footer-date').textContent = now.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+    document.getElementById('month-badge').textContent = now.toLocaleDateString('en-GB', { month: 'short', year: 'numeric' });
+
+    // ── TAB SWITCH ──
+    function go(id, el) {
+      document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.getElementById('tab-' + id).classList.add('active');
+      el.classList.add('active');
+      if (id === 'ph') setTimeout(updateStickyLayout, 50);
+    }
+
+    function updateStickyLayout() {
+      const topBar = document.querySelector('.top-bar');
+      const tabs = document.querySelector('.tabs');
+      const phSticky = document.getElementById('ph-sticky');
+      const thead = document.getElementById('ph-thead');
+
+      let h1 = 0, h2 = 0;
+      if (topBar) h1 = topBar.offsetHeight;
+
+      if (tabs) {
+        tabs.style.position = 'sticky';
+        tabs.style.top = h1 + 'px';
+        tabs.style.zIndex = '100';
+        h2 = tabs.offsetHeight;
+      }
+
+      if (phSticky && phSticky.offsetParent !== null) {
+        const h3 = phSticky.offsetHeight;
+        phSticky.style.top = (h1 + h2) + 'px';
+
+        if (thead) {
+          const thRows = thead.querySelectorAll('tr');
+          if (thRows.length >= 2) {
+            const baseTop = h1 + h2 + h3;
+            thRows[0].querySelectorAll('th').forEach(th => {
+              th.style.transform = '';
+              th.style.top = baseTop + 'px';
+            });
+            thRows[1].querySelectorAll('th').forEach(th => {
+              th.style.transform = '';
+              th.style.top = (baseTop + thRows[0].offsetHeight - 1) + 'px';
+            });
+          }
+        }
+      }
+    }
+    window.addEventListener('resize', updateStickyLayout);
+    document.addEventListener('DOMContentLoaded', updateStickyLayout);
+    if (window.ResizeObserver) {
+      const ro = new ResizeObserver(updateStickyLayout);
+      ro.observe(document.body);
+    }
+
+    // ── COLLAPSIBLE SECTION ──
+    function tog(bodyId, chevId) {
+      const b = document.getElementById(bodyId), c = document.getElementById(chevId);
+      b.classList.toggle('open'); c.classList.toggle('open');
+    }
+
+    // ── DROPDOWN ITEM ──
+    function dropTog(bodyId, chevId) {
+      const b = document.getElementById(bodyId), c = document.getElementById(chevId);
+      b.classList.toggle('open'); c.classList.toggle('open');
+    }
+
+    // ── TOAST ──
+    function toast(msg) {
+      const t = document.getElementById('toast-el');
+      t.textContent = msg; t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2800);
+    }
+
+    // ══════════════════════════════════════════
+    // GLOBAL SAVE / LOAD / EXPORT
+    // ══════════════════════════════════════════
+
+    // All field IDs to persist
+    const FIELD_IDS = [
+      'hco-prog-title', 'hco-prog-keyupdate', 'hco-prog-link',
+      'hco-init-title', 'hco-init-keyupdate', 'hco-init-impact', 'hco-init-link',
+      'pe-prog-title', 'pe-prog-keyupdate', 'pe-prog-link',
+      'pe-init-title', 'pe-init-keyupdate', 'pe-init-impact', 'pe-init-link',
+      'rq-prog-title', 'rq-prog-keyupdate', 'rq-prog-link',
+      'rq-init-title', 'rq-init-keyupdate', 'rq-init-impact', 'rq-init-link'
+    ];
+
+    // Save all field values + phProjects to localStorage
+    function saveAll() {
+      const state = {};
+      FIELD_IDS.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) state[id] = el.value;
+      });
+      localStorage.setItem('dash_fields', JSON.stringify(state));
+      savePH();
+    }
+
+    // Load all field values from localStorage on page open
+    function loadAll() {
+      const raw = localStorage.getItem('dash_fields');
+      if (!raw) return;
+      const state = JSON.parse(raw);
+      FIELD_IDS.forEach(id => {
+        const el = document.getElementById(id);
+        if (el && state[id] !== undefined) el.value = state[id];
+      });
+    }
+
+    // Export full dashboard as self-contained HTML file with all data baked in
+    function exportHTML() {
+      saveAll();
+      const fieldsJSON = localStorage.getItem('dash_fields') || '{}';
+      const projectsJSON = JSON.stringify(phProjects);
+      const aiListJSON = localStorage.getItem('ai_list') || '[]';
+      const feedsJSON = localStorage.getItem('pillar_feeds') || '{}';
+
+      let html = document.documentElement.outerHTML;
+
+      const bootScript = `
+// ══ EXPORTED STATE — DO NOT EDIT MANUALLY ══
+(function(){
+  const fields = \${fieldsJSON};
+  const projects = \${projectsJSON};
+  const ai = \${aiListJSON};
+  const loadedFeeds = \${feedsJSON};
+  localStorage.setItem('dash_fields', JSON.stringify(fields));
+  localStorage.setItem('ph_projects', JSON.stringify(projects));
+  localStorage.setItem('ai_list', JSON.stringify(ai));
+  localStorage.setItem('pillar_feeds', JSON.stringify(loadedFeeds));
+})();
+// ══ END EXPORTED STATE ══
+`;
+
+      html = html.replace('<script>', '<script>' + bootScript);
+
+      const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      const a = document.createElement('a');
+      const dateStr = new Date().toISOString().slice(0, 10);
+      a.href = URL.createObjectURL(blob);
+      a.download = 'pillar_dashboard_' + dateStr + '.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      toast('\u2b07 Dashboard exported! Open the downloaded file to continue editing.');
+    }
+
+    document.addEventListener('DOMContentLoaded', loadAll);
+
+    // ══════════════════════════════════════════
+    // PROJECT HEALTH MASTER — Data & Rendering
+    // ══════════════════════════════════════════
+    const DEV_PHASES = ['Lived', 'Developing', 'Not Started', 'Greyscale', 'Initiation'];
+    const IMP_PHASES = ['On-Going', 'Completed', 'N/A'];
+    const BPO_TYPES = ['', 'CS L1', 'RR DMS', 'Shop Chat', 'CS QA', 'Ops KAM', 'Listing', 'RR QA', 'L2-SWAT', 'L2-Listing', 'L2-KOL', 'Shop QA', 'RR L3', 'L2-Acc'];
+    const FEAT_TYPES = ['', 'Reg Feature', 'Local Feature', 'Both'];
+    const DEV_COLORS = { 'Lived': '#0A9E76', 'Developing': '#D97706', 'Not Started': '#9aa5b4', 'Greyscale': '#2B7FD4', 'Initiation': '#7C3AED' };
+    const IMP_COLORS = { 'On-Going': '#2B7FD4', 'Completed': '#0A9E76', 'N/A': '#9aa5b4' };
+    const DEV_STEPS = { 'Not Started': 0, 'Initiation': 1, 'Greyscale': 2, 'Developing': 3, 'Lived': 4 };
+    const IMP_STEPS = { 'N/A': 0, 'On-Going': 1, 'Completed': 2 };
+    const PIL_CLASS = { 'Headcount Optimization': 'pillar-hco', 'Productivity Enhancement': 'pillar-pe', 'Risk & Quality Control': 'pillar-rqc' };
+    const PILLAR_ORD = { 'Headcount Optimization': 1, 'Productivity Enhancement': 2, 'Risk & Quality Control': 3 };
+    const TEAM_ORD = { 'CS': 1, 'RR': 2, 'Seller Service': 3, 'All Team': 4 };
+
+    const DEFAULT_PROJECTS = [
+      // ── HC OPTIMIZATION / CS ──
+      {
+        id: 1, pillar: 'Headcount Optimization', team: 'CS', scope: 'Ticket Handling', feature: 'Chatbot',
+        usecase: 'Help to solve user queries instead of reaching to live agent',
+        dev: 'Lived', eta: '', imp: 'On-Going', perf: '91.3% DR', target: '92.5%', pic: '',
+        hcType: 'BPO Frontline', bpoType: 'CS L1', uplift: '', cost: '$101,520', featType: 'Reg Feature'
+      },
+      {
+        id: 2, pillar: 'Headcount Optimization', team: 'CS', scope: 'Ticket Handling', feature: 'Calibot',
+        usecase: 'Help to solve user queries instead of reaching to live agent',
+        dev: 'Lived', eta: '', imp: 'On-Going', perf: '41% DR', target: '', pic: '',
+        hcType: 'BPO Frontline', bpoType: 'CS L1', uplift: '', cost: '', featType: 'Reg Feature'
+      },
+      {
+        id: 6, pillar: 'Headcount Optimization', team: 'CS', scope: 'WFM Forecasting', feature: 'WFM Forecasting',
+        usecase: 'AI help to Forecast inflow trend and forecast HC needed',
+        dev: 'Lived', eta: '', imp: 'On-Going', perf: '10% Accuracy', target: '', pic: '',
+        hcType: 'BPO Non-Frontline', bpoType: 'CS QA', uplift: '', cost: '', featType: 'Both'
+      },
+      // ── HC OPTIMIZATION / RR ──
+      {
+        id: 3, pillar: 'Headcount Optimization', team: 'RR', scope: 'Ticket Handling', feature: 'AI Judging',
+        usecase: 'AI will help to scan RR ticket instead of reaching live agent',
+        dev: 'Developing', eta: '', imp: 'N/A', perf: '', target: '', pic: '',
+        hcType: 'BPO Frontline', bpoType: 'RR DMS', uplift: '', cost: '', featType: 'Reg Feature'
+      },
+      // ── HC OPTIMIZATION / Seller Service ──
+      {
+        id: 4, pillar: 'Headcount Optimization', team: 'Seller Service', scope: 'Performance Mgmt', feature: 'Snaphot',
+        usecase: 'Help to solve user queries instead of reaching to live agent',
+        dev: 'Lived', eta: '', imp: 'On-Going', perf: '29% DR', target: '48% DR', pic: '',
+        hcType: 'BPO Frontline', bpoType: 'Shop Chat', uplift: '', cost: '$101,520', featType: 'Reg Feature'
+      },
+      {
+        id: 5, pillar: 'Headcount Optimization', team: 'Seller Service', scope: 'Backlogs/Ticket Mgmt', feature: 'AA Tool',
+        usecase: 'Shorten ticket handling time by SOP suggestion logic flow',
+        dev: 'Not Started', eta: '', imp: 'N/A', perf: '', target: '', pic: '',
+        hcType: '', bpoType: '', uplift: '', cost: '', featType: ''
+      },
+      // ── PRODUCTIVITY / RR ──
+      {
+        id: 7, pillar: 'Productivity Enhancement', team: 'RR', scope: 'Backlogs/Ticket Mgmt', feature: 'RR Mass Action Optimization',
+        usecase: 'RR volume surge demands productivity over HC scaling',
+        dev: 'Developing', eta: '', imp: 'N/A', perf: '', target: '', pic: '',
+        hcType: 'BPO Non-Frontline', bpoType: 'RR DMS', uplift: '', cost: '$11,456', featType: 'Reg Feature'
+      },
+      {
+        id: 8, pillar: 'Productivity Enhancement', team: 'RR', scope: 'Backlogs/Ticket Mgmt', feature: 'GHN Tracking Submission',
+        usecase: 'Reduced manual handling time and human errors',
+        dev: 'Lived', eta: '', imp: 'Completed', perf: '', target: '', pic: '',
+        hcType: 'BPO Non-Frontline', bpoType: 'RR L3', uplift: '', cost: '', featType: 'Reg Feature'
+      },
+      // ── PRODUCTIVITY / Seller Service ──
+      {
+        id: 9, pillar: 'Productivity Enhancement', team: 'Seller Service', scope: 'Performance Mgmt', feature: 'Seller Summary Insight',
+        usecase: 'Summarize seller insight in TomTep Talk System',
+        dev: 'Initiation', eta: 'Q3/26', imp: 'N/A', perf: '', target: '', pic: '',
+        hcType: '', bpoType: '', uplift: '', cost: '', featType: 'Local Feature'
+      },
+    ];
+
+    // Load from localStorage, fallback to default data
+    const _saved = localStorage.getItem('ph_projects');
+    let phProjects = _saved ? JSON.parse(_saved) : JSON.parse(JSON.stringify(DEFAULT_PROJECTS));
+    let phNextId = phProjects.length ? Math.max(...phProjects.map(p => p.id)) + 1 : 10;
+
+    // Persist helper
+    function savePH() {
+      localStorage.setItem('ph_projects', JSON.stringify(phProjects));
+    }
+
+    // Sort: Pillar order → Team order → Scope alpha
+    function sortProjects(arr) {
+      return [...arr].sort((a, b) => {
+        const pd = (PILLAR_ORD[a.pillar] || 9) - (PILLAR_ORD[b.pillar] || 9); if (pd) return pd;
+        const td = (TEAM_ORD[a.team] || 9) - (TEAM_ORD[b.team] || 9); if (td) return td;
+        return (a.scope || '').localeCompare(b.scope || '');
+      });
+    }
+
+    function devTagHTML(v) {
+      const m = { 'Lived': 'tag-lived', 'Developing': 'tag-developing', 'Not Started': 'tag-not-started', 'Greyscale': 'tag-greyscale', 'Initiation': 'tag-initiation' };
+      return `<span class="ph-tag ${m[v] || 'tag-not-started'}">${v}</span>`;
+    }
+    function impTagHTML(v) {
+      const m = { 'On-Going': 'tag-ongoing', 'Completed': 'tag-completed', 'N/A': 'tag-na' };
+      return `<span class="ph-tag ${m[v] || 'tag-na'}">${v}</span>`;
+    }
+    function devProgressHTML(dev) {
+      const step = DEV_STEPS[dev] || 0, color = DEV_COLORS[dev] || '#9aa5b4';
+      const bars = Object.keys(DEV_STEPS).map((_, i) => `<div class="phase-step${i <= step ? ' active' : ''}" style="color:${color}"></div>`).join('');
+      return `<div class="phase-bar-wrap">${devTagHTML(dev)}<div class="phase-steps">${bars}</div></div>`;
+    }
+    function impProgressHTML(imp) {
+      const step = IMP_STEPS[imp] || 0, color = IMP_COLORS[imp] || '#9aa5b4';
+      const bars = Array.from({ length: 3 }, (_, i) => `<div class="phase-step${i <= step ? ' active' : ''}" style="color:${color}"></div>`).join('');
+      return `<div class="phase-bar-wrap">${impTagHTML(imp)}<div class="phase-steps">${bars}</div></div>`;
+    }
+    function pillarBadge(p) {
+      const cls = PIL_CLASS[p] || 'pillar-hco';
+      const short = { 'Headcount Optimization': 'HC Opt', 'Productivity Enhancement': 'Prod Enh', 'Risk & Quality Control': 'Risk &amp; QC' }[p] || p;
+      return `<span class="pillar-badge ${cls}">${short}</span>`;
+    }
+    function featBadge(v) {
+      if (!v || v === 'Both') return v ? `<span class="feat-badge feat-both">Both</span>` : '<span class="hc-na">—</span>';
+      if (v === 'Reg Feature') return `<span class="feat-badge feat-reg">Reg</span>`;
+      return `<span class="feat-badge feat-local">Local</span>`;
+    }
+    function hcCell(v) {
+      return v ? `<span class="hc-num">${v}</span>` : `<span class="hc-na">—</span>`;
+    }
+
+    const BPO_OPT_HTML = BPO_TYPES.map(o => `<option>${o}</option>`).join('');
+    const FEAT_OPT_HTML = FEAT_TYPES.map(o => `<option>${o}</option>`).join('');
+
+    function renderPH(filter) {
+      const tbody = document.getElementById('ph-tbody');
+      let data = filter ? phProjects.filter(p => p.pillar === filter) : phProjects;
+      data = sortProjects(data);
+      tbody.innerHTML = data.map(p => `
+    <tr id="row-${p.id}" data-pillar="${p.pillar}">
+      <td class="sticky-col">${pillarBadge(p.pillar)}</td>
+      <td style="font-weight:600;color:var(--t1)">${p.team}</td>
+      <td style="color:var(--t2)">${p.scope}</td>
+      <td style="font-weight:600;color:var(--t1)">${p.feature}</td>
+      <td style="color:var(--t2);font-size:11.5px;line-height:1.4;max-width:180px">${p.usecase}</td>
+      <td style="border-left:2px solid rgba(154,58,200,.12)">${devProgressHTML(p.dev)}</td>
+      <td style="font-size:11px;color:var(--tm);font-weight:500;text-align:center">${p.eta || '—'}</td>
+      <td style="border-left:2px solid rgba(34,139,112,.15)">${impProgressHTML(p.imp)}</td>
+      <td style="font-size:12px;font-weight:600;color:var(--t1)">${p.perf || '—'}</td>
+      <td style="font-size:12px;color:var(--tm)">${p.target || '—'}</td>
+      <td style="border-left:2px solid rgba(180,120,40,.2);text-align:center;font-size:11px;font-weight:600">${p.hcType || '—'}</td>
+      <td style="border-left:2px solid rgba(40,100,160,.2);font-size:11px;font-weight:600;color:var(--t2)">${p.bpoType || '—'}</td>
+      <td style="font-size:12px;font-weight:600;color:var(--blue);text-align:center">${p.uplift || '—'}</td>
+      <td style="font-size:12px;font-weight:600;color:var(--green)">${p.cost || '—'}</td>
+      <td>${featBadge(p.featType)}</td>
+      <td style="font-weight:600;color:var(--t1)">${p.pic || '—'}</td>
+      <td><button class="btn-edit-row" onclick="editRow(${p.id})">&#9998; Edit</button></td>
+    </tr>
+    <tr id="editrow-${p.id}" style="display:none" class="edit-row-form">
+      <td colspan="17">
+        <div style="display:grid;grid-template-columns:1.4fr 0.7fr 1fr 1fr 1.5fr;gap:8px;padding:4px 0">
+          <div><div class="field-label">Pillar</div>
+            <select class="inline-select" id="e-pillar-${p.id}">${['Headcount Optimization', 'Productivity Enhancement', 'Risk & Quality Control'].map(o => `<option${o === p.pillar ? ' selected' : ''}>${o}</option>`).join('')}</select>
+          </div>
+          <div><div class="field-label">Team</div>
+            <select class="inline-select" id="e-team-${p.id}">${['CS', 'RR', 'Seller Service', 'All Team'].map(o => `<option${o === p.team ? ' selected' : ''}>${o}</option>`).join('')}</select>
+          </div>
+          <div><div class="field-label">Scope</div><input class="inline-input" id="e-scope-${p.id}" value="${p.scope}"/></div>
+          <div><div class="field-label">Feature / Action</div><input class="inline-input" id="e-feat-${p.id}" value="${p.feature}"/></div>
+          <div><div class="field-label">Use Case</div><input class="inline-input" id="e-use-${p.id}" value="${p.usecase}"/></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 0.6fr 1fr 1fr 0.7fr;gap:8px;margin-top:8px">
+          <div><div class="field-label">Dev Phase</div>
+            <select class="inline-select" id="e-dev-${p.id}">${DEV_PHASES.map(o => `<option${o === p.dev ? ' selected' : ''}>${o}</option>`).join('')}</select>
+          </div>
+          <div><div class="field-label">ETA</div><input class="inline-input" id="e-eta-${p.id}" value="${p.eta}"/></div>
+          <div><div class="field-label">Improvement Phase</div>
+            <select class="inline-select" id="e-imp-${p.id}">${IMP_PHASES.map(o => `<option${o === p.imp ? ' selected' : ''}>${o}</option>`).join('')}</select>
+          </div>
+          <div><div class="field-label">Performance (MTD)</div><input class="inline-input" id="e-perf-${p.id}" value="${p.perf}"/></div>
+          <div><div class="field-label">Target</div><input class="inline-input" id="e-target-${p.id}" value="${p.target}"/></div>
+        </div>
+        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--tm);margin:10px 0 5px">HC Breakdown &amp; Impact</div>
+        <div style="display:grid;grid-template-columns:1.2fr 1.5fr 1fr 1fr 1fr 1fr;gap:8px">
+          <div><div class="field-label">HC Type</div>
+            <select class="inline-select" id="e-hctype-${p.id}">
+              <option value="">— Select —</option>
+              <option${p.hcType === 'BPO Frontline' ? ' selected' : ''}>BPO Frontline</option>
+              <option${p.hcType === 'BPO Non-Frontline' ? ' selected' : ''}>BPO Non-Frontline</option>
+              <option${p.hcType === 'Inhouse Frontline' ? ' selected' : ''}>Inhouse Frontline</option>
+              <option${p.hcType === 'Inhouse Non-Frontline' ? ' selected' : ''}>Inhouse Non-Frontline</option>
+            </select>
+          </div>
+          <div><div class="field-label">Type of BPO (Job Role)</div>
+            <select class="inline-select" id="e-bpotype-${p.id}">${BPO_TYPES.map(o => `<option${o === p.bpoType ? ' selected' : ''}>${o}</option>`).join('')}</select>
+          </div>
+          <div><div class="field-label">Capacity Uplift</div><input class="inline-input" id="e-uplift-${p.id}" value="${p.uplift || ''}"/></div>
+          <div><div class="field-label">Cost Saving</div><input class="inline-input" id="e-cost-${p.id}" value="${p.cost || ''}"/></div>
+          <div><div class="field-label">Reg / Local</div>
+            <select class="inline-select" id="e-feat-type-${p.id}">${FEAT_TYPES.map(o => `<option${o === p.featType ? ' selected' : ''}>${o}</option>`).join('')}</select>
+          </div>
+          <div><div class="field-label">PIC</div><input class="inline-input" id="e-pic-${p.id}" value="${p.pic || ''}"/></div>
+        </div>
+        <div style="margin-top:10px;display:flex;gap:6px">
+          <button class="btn-save-row" onclick="saveRow(${p.id})">&#10003; Save</button>
+          <button class="btn-del-row" onclick="deleteRow(${p.id})">&#128465; Delete</button>
+          <button class="btn-edit-row" onclick="cancelEdit(${p.id})">&#10005; Cancel</button>
+        </div>
+      </td>
+    </tr>`).join('');
+      updateCounts();
+    }
+
+    function editRow(id) {
+      document.querySelectorAll('.edit-row-form').forEach(r => r.style.display = 'none');
+      const er = document.getElementById('editrow-' + id);
+      er.style.display = 'table-row';
+      er.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+    function cancelEdit(id) { document.getElementById('editrow-' + id).style.display = 'none'; }
+    function saveRow(id) {
+      const p = phProjects.find(x => x.id === id); if (!p) return;
+      p.pillar = document.getElementById('e-pillar-' + id).value;
+      p.team = document.getElementById('e-team-' + id).value;
+      p.scope = document.getElementById('e-scope-' + id).value;
+      p.feature = document.getElementById('e-feat-' + id).value;
+      p.usecase = document.getElementById('e-use-' + id).value;
+      p.dev = document.getElementById('e-dev-' + id).value;
+      p.eta = document.getElementById('e-eta-' + id).value;
+      p.imp = document.getElementById('e-imp-' + id).value;
+      p.perf = document.getElementById('e-perf-' + id).value;
+      p.target = document.getElementById('e-target-' + id).value;
+      p.pic = document.getElementById('e-pic-' + id).value;
+      p.hcType = document.getElementById('e-hctype-' + id).value;
+      p.bpoType = document.getElementById('e-bpotype-' + id).value;
+      p.uplift = document.getElementById('e-uplift-' + id).value;
+      p.cost = document.getElementById('e-cost-' + id).value;
+      p.featType = document.getElementById('e-feat-type-' + id).value;
+      savePH();
+      renderPH(document.getElementById('ph-filter').value);
+      toast('✓ Saved!');
+    }
+    function deleteRow(id) {
+      if (!confirm('Delete this project?')) return;
+      phProjects = phProjects.filter(x => x.id !== id);
+      savePH();
+      renderPH(document.getElementById('ph-filter').value);
+      toast('🗑 Deleted');
+    }
+    function toggleAddForm() {
+      const f = document.getElementById('ph-add-form');
+      f.style.display = f.style.display === 'none' ? 'block' : 'none';
+    }
+    function addProject() {
+      const g = id => document.getElementById(id)?.value.trim() || '';
+      phProjects.push({
+        id: phNextId++, pillar: g('add-pillar'), team: g('add-team') || '—',
+        scope: g('add-scope') || '—', feature: g('add-feature') || '—', usecase: g('add-usecase') || '',
+        dev: g('add-dev'), eta: g('add-eta'), imp: g('add-imp'), perf: g('add-perf'), target: g('add-target'),
+        pic: g('add-pic'), hcType: g('add-hc-type'),
+        bpoType: g('add-bpo-type'), uplift: g('add-uplift'), cost: g('add-cost'), featType: g('add-feat-type')
+      });
+      ['add-scope', 'add-feature', 'add-usecase', 'add-eta', 'add-perf', 'add-target', 'add-pic', 'add-uplift', 'add-cost'].forEach(id => {
+        const el = document.getElementById(id); if (el) el.value = '';
+      });
+      savePH(); toggleAddForm();
+      renderPH(document.getElementById('ph-filter').value);
+      toast('✓ Project added!');
+    }
+    function filterPH(val) { renderPH(val); }
+    function updateCounts() {
+      const c = { 'Lived': 0, 'Developing': 0, 'Not Started': 0, 'Greyscale': 0, 'Initiation': 0 };
+      phProjects.forEach(p => { if (c[p.dev] !== undefined) c[p.dev]++; });
+      document.getElementById('cnt-lived').textContent = c['Lived'];
+      document.getElementById('cnt-dev').textContent = c['Developing'];
+      document.getElementById('cnt-ns').textContent = c['Not Started'];
+      document.getElementById('cnt-grey').textContent = c['Greyscale'];
+      document.getElementById('cnt-init').textContent = c['Initiation'];
+      document.getElementById('cnt-total').textContent = phProjects.length;
+    }
+
+    // Export current data as downloadable JSON file
+    function exportPH() {
+      const blob = new Blob([JSON.stringify(phProjects, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'project_health_' + new Date().toISOString().slice(0, 10) + '.json';
+      a.click();
+      toast('↓ Exported!');
+    }
+
+    // Reset to original default data (clears localStorage)
+    function resetPH() {
+      if (!confirm('Reset all data to default? This will clear all edits.')) return;
+      localStorage.removeItem('ph_projects');
+      phProjects = JSON.parse(JSON.stringify(DEFAULT_PROJECTS));
+      phNextId = 10;
+      renderPH(document.getElementById('ph-filter').value);
+      toast('↺ Reset to default data');
+    }
+
+    renderPH();
+
+    // ── AI LIST LOGIC ──
+    let aiList = [];
+    try { aiList = JSON.parse(localStorage.getItem('ai_list')) || []; } catch (e) { }
+
+    if (aiList.length === 0) {
+      aiList = [
+        { market: 'BR', name: 'Chat Call Classifier', related: 'CS/RR/ SSD related', team: '', usecase: '', link: '' },
+        { market: 'TH', name: 'High E2E CS cases summary', related: 'CS/RR/ SSD related', team: '', usecase: '', link: '' },
+        { market: 'ID', name: 'TFE Issue Tree Conversion to Written Version', related: 'CS/RR/ SSD related', team: '', usecase: '', link: '' },
+        { market: 'MY', name: 'RR Specialized Agent Assistant Bot', related: 'CS/RR/ SSD related', team: '', usecase: '', link: '' }
+      ];
+    }
+
+    function renderAI() {
+      const tbody = document.getElementById('ai-tbody');
+      tbody.innerHTML = aiList.map((ai, i) => `
+    <tr>
+      <td style="text-align:center;font-size:11px;color:var(--tm);padding:8px">${i + 1}</td>
+      <td style="padding:4px"><input class="inline-input" value="${ai.market || ''}" onchange="updateAI(${i},'market',this.value)" placeholder="e.g. BR"/></td>
+      <td style="padding:4px"><input class="inline-input" style="font-weight:600;color:var(--orange)" value="${ai.name || ''}" onchange="updateAI(${i},'name',this.value)" placeholder="Project Name"/></td>
+      <td style="padding:4px"><input class="inline-input" value="${ai.related || ''}" onchange="updateAI(${i},'related',this.value)"/></td>
+      <td style="padding:4px"><input class="inline-input" value="${ai.team || ''}" onchange="updateAI(${i},'team',this.value)"/></td>
+      <td style="padding:4px"><textarea class="inline-input" style="resize:vertical;min-height:36px;line-height:1.4" onchange="updateAI(${i},'usecase',this.value)">${ai.usecase || ''}</textarea></td>
+      <td style="padding:4px"><input class="inline-input" value="${ai.link || ''}" onchange="updateAI(${i},'link',this.value)"/></td>
+      <td style="text-align:center;padding:4px"><button class="btn-del-row" style="padding:4px 8px;font-size:10px" onclick="deleteAI(${i})">✕</button></td>
+    </tr>
+  `).join('');
+    }
+
+    function addAIRow() {
+      aiList.push({ market: '', name: '', related: '', team: '', usecase: '', link: '' });
+      saveAI();
+      renderAI();
+    }
+
+    function updateAI(idx, field, val) {
+      aiList[idx][field] = val;
+      saveAI();
+    }
+
+    function deleteAI(idx) {
+      if (!confirm('Delete this AI Initiative?')) return;
+      aiList.splice(idx, 1);
+      saveAI();
+      renderAI();
+    }
+
+    function saveAI() {
+      localStorage.setItem('ai_list', JSON.stringify(aiList));
+    }
+
+    renderAI();
+
+    // ── FEEDS LOGIC ──
+    let feeds = {};
+    try { feeds = JSON.parse(localStorage.getItem('pillar_feeds')) || {}; } catch (e) { }
+
+    function saveFeed(tab, type) {
+      const prefix = `${tab}-${type}-`;
+      const title = document.getElementById(prefix + 'title')?.value || '';
+      const keyupdate = document.getElementById(prefix + 'keyupdate')?.value || '';
+      const impact = document.getElementById(prefix + 'impact')?.value || '';
+      const link = document.getElementById(prefix + 'link')?.value || '';
+
+      if (!title && !keyupdate) return toast('⚠️ Please enter Title or Key Update');
+
+      const key = `${tab}_${type}`;
+      if (!feeds[key]) feeds[key] = [];
+
+      feeds[key].unshift({
+        title, keyupdate, impact, link, date: new Date().toISOString()
+      });
+
+      // Clear the form
+      ['title', 'keyupdate', 'impact', 'link'].forEach(f => {
+        const el = document.getElementById(prefix + f);
+        if (el) el.value = '';
+      });
+
+      localStorage.setItem('pillar_feeds', JSON.stringify(feeds));
+      saveAll(); // Still saves any other global fields if needed
+      renderFeeds();
+      toast('✓ Added to ' + (type === 'prog' ? 'Progress Update' : 'New Initiative') + '!');
+    }
+
+    function renderFeeds() {
+      ['hco', 'pe', 'rq'].forEach(tab => {
+        ['prog', 'init'].forEach(type => {
+          const el = document.getElementById(`feed-list-${tab}-${type}`);
+          if (!el) return;
+          const arr = feeds[`${tab}_${type}`] || [];
+          el.innerHTML = arr.map((f, idx) => `
+        <div style="background:#fff;border:1px solid rgba(238,77,45,.2);border-left:4px solid var(--orange);border-radius:6px;padding:12px 16px;box-shadow:0 1px 4px rgba(0,0,0,.03)">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start">
+            <div style="font-weight:800;color:var(--t1);font-size:13px">${f.title}</div>
+            <button class="btn-del-row" style="padding:2px 8px;font-size:10px;border-color:transparent;background:rgba(224,45,74,.05)" onclick="deleteFeed('${tab}','${type}',${idx})">✕</button>
+          </div>
+          <div style="font-size:11.5px;color:var(--t2);margin-top:6px;white-space:pre-wrap;line-height:1.5">${f.keyupdate}</div>
+          ${f.impact ? `<div style="font-size:11.5px;color:var(--green);font-weight:700;margin-top:8px;background:#f0fbf7;padding:6px 10px;border-radius:4px;display:inline-block">Impact: ${f.impact}</div>` : ''}
+          ${f.link ? `<div style="font-size:11px;margin-top:8px"><a href="${f.link}" target="_blank" style="color:var(--blue);font-weight:600;text-decoration:none">🔗 View Reference</a></div>` : ''}
+          <div style="font-size:10px;color:var(--tm);margin-top:10px;font-weight:500">${new Date(f.date).toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</div>
+        </div>
+      `).join('');
+        });
+      });
+    }
+
+    function deleteFeed(tab, type, idx) {
+      if (!confirm('Delete this update?')) return;
+      feeds[`${tab}_${type}`].splice(idx, 1);
+      localStorage.setItem('pillar_feeds', JSON.stringify(feeds));
+      saveAll();
+      renderFeeds();
+    }
+
+    renderFeeds();
+
+    // ── CHART ──
+    const labels = ['CS L1', 'RR DMS', 'Shop Chat', 'CS QA', 'Ops KAM', 'Listing', 'RR QA', 'L2-SWAT', 'L2-Listing', 'L2-KOL', 'Shop QA', 'RR L3', 'L2-Acc'];
+    const origHC = [410, 240, 70, 37, 25, 15, 12, 10, 10, 8, 6, 5, 3];
+    const afterHC = [387.2, 240, 57.95, 9.4, 25, 15, 12, 10, 10, 8, 5.4, 3, 3];
+    const cumOrig = [48.18, 76.38, 84.61, 88.95, 91.89, 93.65, 95.06, 96.24, 97.41, 98.35, 99.06, 99.65, 100.00];
+    const cumAfter = [45.50, 73.70, 80.51, 81.62, 84.55, 86.32, 87.73, 88.90, 90.08, 91.02, 91.65, 92.00, 92.36];
+
+    const ctx = document.getElementById('hcChart').getContext('2d');
+    let hcChart = new Chart(ctx, {
+      data: {
+        labels,
+        datasets: [
+          { type: 'bar', label: 'Original HC', data: origHC, backgroundColor: 'rgba(238,77,45,0.55)', borderColor: 'rgba(238,77,45,0.8)', borderWidth: 1, yAxisID: 'y', order: 2 },
+          { type: 'bar', label: 'Optimized HC', data: afterHC, backgroundColor: 'rgba(10,158,118,0.55)', borderColor: 'rgba(10,158,118,0.8)', borderWidth: 1, yAxisID: 'y', order: 2 },
+          { type: 'line', label: 'Cumulative % (Original)', data: cumOrig, borderColor: '#EE4D2D', borderWidth: 2, pointRadius: 3, fill: false, tension: .3, yAxisID: 'y2', order: 1 },
+          { type: 'line', label: 'Cumulative % (After)', data: cumAfter, borderColor: '#0A9E76', borderWidth: 2, pointRadius: 3, fill: false, tension: .3, yAxisID: 'y2', order: 1, borderDash: [4, 3] }
+        ]
+      },
+      options: {
+        responsive: true, interaction: { mode: 'index', intersect: false },
+        plugins: { legend: { position: 'top', labels: { font: { family: 'Inter', size: 11 }, padding: 16 } } },
+        scales: {
+          y: { type: 'linear', position: 'left', grid: { color: 'rgba(0,0,0,0.05)' }, ticks: { font: { family: 'Inter', size: 10 } }, title: { display: true, text: 'Headcount', font: { family: 'Inter', size: 11 } } },
+          y2: { type: 'linear', position: 'right', min: 0, max: 100, grid: { drawOnChartArea: false }, ticks: { callback: v => v + '%', font: { family: 'Inter', size: 10 } }, title: { display: true, text: 'Cumulative %', font: { family: 'Inter', size: 11 } } },
+          x: { ticks: { font: { family: 'Inter', size: 10 }, maxRotation: 30 } }
+        }
+      }
+    });
+
+    function updateChart(mode) {
+      hcChart.data.datasets[0].hidden = mode === 'cum';
+      hcChart.data.datasets[1].hidden = mode === 'cum';
+      hcChart.data.datasets[2].hidden = mode === 'hc';
+      hcChart.data.datasets[3].hidden = mode === 'hc';
+      hcChart.update();
+    }
+  </script>
+</body>
+
+</html>
